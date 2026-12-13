@@ -7,6 +7,7 @@ import json
 import getpass
 from datetime import datetime
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
+from moodle_navegacao import TEMPO_PAGINA, CursosComFalha, abrir, preparar
 import sys
 # CONFIGURAÇÕES INICIAIS E CREDENCIAIS
 # ==========================================
@@ -19,6 +20,11 @@ if diretorio_raiz not in sys.path:
 try:
     from supabase_sync import sync_to_supabase
 except ImportError:
+    sync_to_supabase = None
+
+# Quando roda pelo worker (CDADOS_WORKER=1) a gravação no banco é feita pela ingestão (ingestao.py)
+# nas tabelas cdados_*; o sync antigo (tabelas legadas) fica desligado.
+if os.getenv("CDADOS_WORKER") == "1":
     sync_to_supabase = None
 
 config_moodle = {}
@@ -108,6 +114,27 @@ else:
     print("\n[ 2. FILTRO DE DISCIPLINAS ]")
     termo_filtro = input("Digite o filtro (ex: '2026', 'Turma 7', '>=2025' ou ENTER para TODAS): ").strip().lower()
 
+# Cursos que não são disciplina (Coordenação, Tutoria...): cadastrados em cdados_cursos_ignorados
+# (Ferramentas > Cursos do Moodle). O robô não entra neles. Sem conexão, segue sem essa lista.
+cursos_ignorados = set()
+try:
+    from cdados_comum import base_do_curso, texto_normalizado
+    from supabase_sync import get_supabase_client
+
+    _cliente = get_supabase_client()
+    if _cliente is not None:
+        cursos_ignorados = {
+            texto_normalizado(g["nome"])
+            for g in _cliente.table("cdados_cursos_ignorados").select("nome").execute().data
+        }
+except Exception as erro:
+    print(f"⚠️ Lista de cursos ignorados indisponível ({erro}); todos os cursos do filtro serão lidos.")
+
+
+def curso_ignorado(nome_curso: str) -> bool:
+    return bool(cursos_ignorados) and texto_normalizado(base_do_curso(nome_curso)) in cursos_ignorados
+
+
 dados_extraidos_notas = []
 dados_extraidos_participantes = []
 
@@ -127,29 +154,29 @@ try:
         navegador = p.chromium.launch(headless=modo_headless)
         contexto = navegador.new_context(viewport={"width": 1920, "height": 1080})
         pagina = contexto.new_page()
-        pagina.set_default_timeout(10000)
+        preparar(pagina)
 
         # ==========================================
         # FASE 1: LOGIN AUTÔNOMO
         # ==========================================
         log_info("Navegando para o Login...")
-        pagina.goto(URL_LOGIN, wait_until="domcontentloaded")
+        abrir(pagina, URL_LOGIN, "a tela de login")
 
         pagina.wait_for_selector("#username")
         pagina.fill("#username", USUARIO_MOODLE)
         pagina.fill("#password", SENHA_MOODLE)
         pagina.click("#loginbtn")
 
-        pagina.wait_for_selector(".userbutton")
+        pagina.wait_for_selector(".userbutton", timeout=TEMPO_PAGINA)
         log_ok("Login realizado com sucesso!")
 
         # ==========================================
         # FASE 2: MAPEAMENTO DOS IDs E NOMES (COM FILTRO AVANÇADO)
         # ==========================================
         log_info(f"Acessando a lista de cursos: {URL_CATEGORIA}")
-        pagina.goto(URL_CATEGORIA, wait_until="domcontentloaded")
+        abrir(pagina, URL_CATEGORIA, "a lista de cursos")
 
-        pagina.wait_for_selector(".course-list")
+        pagina.wait_for_selector(".course-list", timeout=TEMPO_PAGINA)
         elementos_cursos = pagina.locator("li.listitem-course")
 
         lista_cursos = []
@@ -182,7 +209,11 @@ try:
 
                     else:
                         # Modo Texto Livre (mantém comportamento original)
-                        if termo_filtro.startswith(">="):
+                        # Filtro por ano (">=2025", ">2025"): os cursos "<disciplina> - Recuperação" não têm
+                        # ano no nome (servem a todas as turmas), então entram sempre.
+                        if termo_filtro.startswith(">") and re.search(r"-\s*recupera[cç][aã]o", nome_curso, re.I):
+                            lista_cursos.append({"id": id_curso, "nome": nome_curso})
+                        elif termo_filtro.startswith(">="):
                             try:
                                 ano_base = int(termo_filtro.replace(">=", "").strip())
                                 numeros_no_curso = [int(num) for num in re.findall(r'\d+', nome_curso)]
@@ -205,12 +236,18 @@ try:
             except Exception:
                 continue
 
+        pulados = [c["nome"] for c in lista_cursos if curso_ignorado(c["nome"])]
+        if pulados:
+            lista_cursos = [c for c in lista_cursos if not curso_ignorado(c["nome"])]
+            log_info(f"{len(pulados)} curso(s) que não são disciplina foram pulados (ex.: {pulados[0]}).")
+
         log_ok(f"Foram mapeados {len(lista_cursos)} cursos correspondentes ao seu filtro.")
 
         # ==========================================
         # FASE 3: EXTRAÇÃO DE NOTAS POR CURSO
         # ==========================================
         total_cursos_filtrados = len(lista_cursos)
+        falhas = CursosComFalha()
         for indice_curso, curso in enumerate(lista_cursos, start=1):
             id_curso = curso["id"]
             nome_curso = curso["nome"]
@@ -218,7 +255,12 @@ try:
             url_notas = f"https://moodle.utfpr.edu.br/grade/report/grader/index.php?id={id_curso}"
             print(f"\n📚 Curso {indice_curso}/{total_cursos_filtrados} {barra_progresso(indice_curso, total_cursos_filtrados)}")
             log_info(f"Extraindo: {nome_curso} (ID: {id_curso})")
-            pagina.goto(url_notas, wait_until="domcontentloaded")
+            try:
+                abrir(pagina, url_notas, f"as notas de {nome_curso}")
+            except PlaywrightTimeoutError:
+                if falhas.falhou(nome_curso):
+                    break
+                continue
 
             try:
                 pagina.wait_for_selector("tr.userrow", timeout=5000)
@@ -302,7 +344,16 @@ try:
             pagina.wait_for_timeout(2000)
             
             log_info(f"Extraindo Participantes: {nome_curso} (ID: {id_curso})")
-            pagina.goto(url_participantes, wait_until="domcontentloaded")
+            try:
+                abrir(pagina, url_participantes, f"os participantes de {nome_curso}")
+            except PlaywrightTimeoutError:
+                # A gravação troca notas e participantes do curso juntos: sem os participantes,
+                # as notas lidas também saem, e o curso fica como estava no banco.
+                dados_extraidos_notas = [d for d in dados_extraidos_notas if d["ID_Curso"] != id_curso]
+                if falhas.falhou(nome_curso):
+                    break
+                continue
+            falhas.ok()
 
             try:
                 # Botão mostrar todos (Ex: "Mostrar todos os 100")
@@ -401,7 +452,9 @@ try:
             except PlaywrightTimeoutError:
                 log_warn(f"Nenhuma tabela de participantes encontrada na disciplina: {nome_curso}")
 
-    
+        falhas.resumo()
+
+
     # ==========================================
     # FASE 4: EXPORTAÇÃO PARA CSV (NOTAS E PARTICIPANTES)
     # ==========================================

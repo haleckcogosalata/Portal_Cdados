@@ -24,3 +24,14 @@ test-results/
 # Planilhas com dados de alunos
 *.xlsx
 *.xls
+
+# Estado/entradas geradas pelos robos
+state_academico.json
+
+# Correcoes pontuais de dados (trazem nomes de alunos; o repositorio e publico)
+supabase/correcoes/
+
+# Travas do LibreOffice e arquivos do editor
+.~lock.*
+.vscode/
+*.code-workspace

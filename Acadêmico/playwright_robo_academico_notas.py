@@ -64,6 +64,11 @@ try:
 except ImportError:
     sync_to_supabase = None
 
+# Quando roda pelo worker (CDADOS_WORKER=1) a gravação no banco é feita pela ingestão (ingestao.py)
+# nas tabelas cdados_*; o sync antigo (tabelas legadas) fica desligado.
+if os.getenv("CDADOS_WORKER") == "1":
+    sync_to_supabase = None
+
 config_siorg = {}
 if os.path.exists(caminho_credenciais):
     with open(caminho_credenciais, mode="r", encoding="utf-8") as arquivo_config:

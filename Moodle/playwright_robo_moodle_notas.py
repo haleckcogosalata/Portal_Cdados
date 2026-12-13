@@ -7,6 +7,7 @@ import json
 import getpass
 from datetime import datetime
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
+from moodle_navegacao import TEMPO_PAGINA, CursosComFalha, abrir, preparar
 import sys
 # CONFIGURAÇÕES INICIAIS E CREDENCIAIS
 # ==========================================
@@ -126,29 +127,29 @@ try:
         navegador = p.chromium.launch(headless=modo_headless)
         contexto = navegador.new_context(viewport={"width": 1920, "height": 1080})
         pagina = contexto.new_page()
-        pagina.set_default_timeout(10000)
+        preparar(pagina)
 
         # ==========================================
         # FASE 1: LOGIN AUTÔNOMO
         # ==========================================
         log_info("Navegando para o Login...")
-        pagina.goto(URL_LOGIN, wait_until="domcontentloaded")
+        abrir(pagina, URL_LOGIN, "a tela de login")
 
         pagina.wait_for_selector("#username")
         pagina.fill("#username", USUARIO_MOODLE)
         pagina.fill("#password", SENHA_MOODLE)
         pagina.click("#loginbtn")
 
-        pagina.wait_for_selector(".userbutton")
+        pagina.wait_for_selector(".userbutton", timeout=TEMPO_PAGINA)
         log_ok("Login realizado com sucesso!")
 
         # ==========================================
         # FASE 2: MAPEAMENTO DOS IDs E NOMES (COM FILTRO AVANÇADO)
         # ==========================================
         log_info(f"Acessando a lista de cursos: {URL_CATEGORIA}")
-        pagina.goto(URL_CATEGORIA, wait_until="domcontentloaded")
+        abrir(pagina, URL_CATEGORIA, "a lista de cursos")
 
-        pagina.wait_for_selector(".course-list")
+        pagina.wait_for_selector(".course-list", timeout=TEMPO_PAGINA)
         elementos_cursos = pagina.locator("li.listitem-course")
 
         lista_cursos = []
@@ -210,6 +211,7 @@ try:
         # FASE 3: EXTRAÇÃO DE NOTAS POR CURSO
         # ==========================================
         total_cursos_filtrados = len(lista_cursos)
+        falhas = CursosComFalha()
         for indice_curso, curso in enumerate(lista_cursos, start=1):
             id_curso = curso["id"]
             nome_curso = curso["nome"]
@@ -217,7 +219,13 @@ try:
             url_notas = f"https://moodle.utfpr.edu.br/grade/report/grader/index.php?id={id_curso}"
             print(f"\n📚 Curso {indice_curso}/{total_cursos_filtrados} {barra_progresso(indice_curso, total_cursos_filtrados)}")
             log_info(f"Extraindo: {nome_curso} (ID: {id_curso})")
-            pagina.goto(url_notas, wait_until="domcontentloaded")
+            try:
+                abrir(pagina, url_notas, f"as notas de {nome_curso}")
+            except PlaywrightTimeoutError:
+                if falhas.falhou(nome_curso):
+                    break
+                continue
+            falhas.ok()
 
             try:
                 pagina.wait_for_selector("tr.userrow", timeout=5000)
@@ -285,6 +293,8 @@ try:
 
             except PlaywrightTimeoutError:
                 log_warn(f"Nenhuma tabela de notas ou erro na disciplina: {nome_curso}")
+
+        falhas.resumo()
 
     # ==========================================
     # FASE 4: EXPORTAÇÃO PARA CSV

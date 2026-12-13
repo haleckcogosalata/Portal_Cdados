@@ -12,9 +12,14 @@ export function normalizeText(texto: string | null | undefined): string {
     .trim();
 }
 
-/** Nome canônico para busca: sem acento, caixa alta, sem prefixo "(Desistente)". */
+/**
+ * Nome canônico para busca: só a 1ª linha (o SIORG põe "Nome Civil: ..." na 2ª), sem aspas, sem
+ * acento, caixa alta, sem prefixo "(Desistente)". Mesma regra de cdados_comum.nome_chave e de
+ * public.cdados_nome_chave.
+ */
 export function normalizeName(nome: string): string {
-  return nome
+  return (nome.split(/[\r\n]|nome\s+civil\s*:/i)[0] ?? "")
+    .replace(/["“”]/g, "")
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/^\s*\((desistente|trancado|cancelado)\)\s*/i, "")

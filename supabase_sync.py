@@ -105,18 +105,20 @@ def get_distinct_from_supabase(table_name: str, column_name: str) -> list[str]:
 
 def get_name_adjustments() -> dict[str, str]:
     """
-    Busca os ajustes de nomes da tabela 'ajuste_nomes' no Supabase.
-    Retorna um dicionário {nome_moodle: nome_academico}.
+    Apelidos de nome {nome_no_moodle: nome_no_acadêmico}.
+    Une a tabela nova (cdados_aluno_alias -> cdados_alunos.nome) com a legada 'ajuste_nomes';
+    a nova vence quando o mesmo nome existe nas duas.
     """
     client = get_supabase_client()
     if not client:
         return {}
-    
+
+    ajustes: dict[str, str] = {}
+
     try:
         all_data = []
         limit = 1000
         offset = 0
-        
         while True:
             response = client.table("ajuste_nomes").select("*").range(offset, offset + limit - 1).execute()
             if not response.data:
@@ -125,11 +127,20 @@ def get_name_adjustments() -> dict[str, str]:
             if len(response.data) < limit:
                 break
             offset += limit
-            
-        return {row["nome_moodle"]: row["nome_academico"] for row in all_data if row.get("nome_moodle") and row.get("nome_academico")}
+        ajustes.update({row["nome_moodle"]: row["nome_academico"] for row in all_data if row.get("nome_moodle") and row.get("nome_academico")})
     except Exception as e:
-        print(f"[SUPABASE] ❌ Erro ao buscar ajustes de nomes: {e}")
-        return {}
+        print(f"[SUPABASE] ⚠️ Ajustes legados indisponiveis: {e}")
+
+    try:
+        from cdados_comum import paginar
+        nomes = {a["id"]: a["nome"] for a in paginar(client, "cdados_alunos", "id,nome")}
+        for a in paginar(client, "cdados_aluno_alias", "alias,aluno_id"):
+            if a.get("alias") and nomes.get(a["aluno_id"]):
+                ajustes[a["alias"]] = nomes[a["aluno_id"]]
+    except Exception as e:
+        print(f"[SUPABASE] ⚠️ Erro ao buscar apelidos de nomes: {e}")
+
+    return ajustes
 
 def save_name_adjustment(nome_moodle: str, nome_academico: str) -> bool:
     """

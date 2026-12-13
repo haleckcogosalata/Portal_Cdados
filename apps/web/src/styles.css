@@ -1,0 +1,2296 @@
+:root {
+  --fundo: #f6f7f9;
+  --superficie: #ffffff;
+  --texto: #1c2430;
+  --texto-suave: #5b6676;
+  --borda: #dde1e7;
+  --destaque: #2457d6;
+  --erro: #b42318;
+  color-scheme: light;
+}
+
+/* Tema escuro so quando pedido explicitamente: <html data-theme="dark"> */
+:root[data-theme="dark"] {
+  --fundo: #12161c;
+  --superficie: #1b212a;
+  --texto: #e8ecf2;
+  --texto-suave: #9aa5b5;
+  --borda: #2c3541;
+  --destaque: #6c9bff;
+  --erro: #ff8a80;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+.centro {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.pagina {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.topo h1 {
+  flex: 1;
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.topo span {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.cartao {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+form.cartao {
+  width: min(360px, 100%);
+  display: grid;
+  gap: 14px;
+}
+
+form.cartao h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+input {
+  font: inherit;
+  padding: 9px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+button {
+  font: inherit;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--destaque);
+  color: #fff;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.topo button {
+  background: transparent;
+  color: var(--texto);
+  border: 1px solid var(--borda);
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.rotulo {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+
+.valor {
+  font-size: 1.75rem;
+}
+
+.erro {
+  color: var(--erro);
+  margin: 0;
+}
+
+/* ---------- Estrutura ---------- */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borda);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  flex-wrap: wrap;
+}
+
+.menu nav {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.menu nav a {
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: var(--texto-suave);
+  text-decoration: none;
+}
+
+.menu nav a.active {
+  background: var(--destaque);
+  color: #fff;
+}
+
+.marca {
+  font-size: 1.05rem;
+}
+
+.usuario {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.conteudo {
+  padding: 16px;
+  width: 100%;
+}
+
+h1 {
+  font-size: 1.35rem;
+  margin: 0 0 14px;
+}
+
+h2 {
+  font-size: 1.05rem;
+  margin: 24px 0 10px;
+}
+
+a {
+  color: var(--destaque);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.cabecalho h1 {
+  margin: 0;
+}
+
+.migalha {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+}
+
+.aviso {
+  max-width: 420px;
+  display: grid;
+  gap: 12px;
+}
+
+/* ---------- Controles ---------- */
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+select,
+textarea {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+input[type="search"] {
+  min-width: 220px;
+}
+
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--texto);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+button.secundario {
+  background: transparent;
+  color: var(--texto);
+  border: 1px solid var(--borda);
+}
+
+/* Ação que interrompe algo (ex.: interromper uma coleta): vermelho para chamar atenção. */
+button.parar {
+  background: #c62828;
+  color: #fff;
+  font-weight: 600;
+  border: 1px solid #a51f1f;
+}
+
+button.parar:hover:not(:disabled) {
+  background: #a51f1f;
+}
+
+:root[data-theme="dark"] button.parar {
+  background: #d32f2f;
+  border-color: #ef5350;
+}
+
+.resumo {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.menu-suspenso {
+  position: relative;
+}
+
+.menu-suspenso summary {
+  cursor: pointer;
+  padding: 8px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--superficie);
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.menu-suspenso .lista {
+  position: absolute;
+  z-index: 20;
+  margin-top: 4px;
+  padding: 10px;
+  display: grid;
+  gap: 6px;
+  max-height: 340px;
+  overflow: auto;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+}
+
+.menu-suspenso .lista {
+  min-width: 320px;
+}
+
+/* Busca e botoes ficam fixos no topo enquanto a lista de disciplinas rola. */
+.filtro-disc {
+  position: sticky;
+  top: -10px;
+  margin: -10px -10px 0;
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borda);
+  z-index: 1;
+}
+
+.filtro-disc .multi-acoes button {
+  color: var(--texto);
+}
+
+.legenda {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.chip,
+.selo {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  border: 1px solid var(--borda);
+  background: var(--fundo);
+  color: var(--texto);
+  text-decoration: none;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+.legenda .chip {
+  margin: 0;
+}
+
+.selo.escuro {
+  background: #000;
+  color: #fff;
+}
+
+.chip.baixa,
+.selo.baixa,
+.baixa {
+  background: #f4cccc;
+  color: #000;
+}
+
+.grade.pequena {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  margin-bottom: 14px;
+}
+
+a.cartao.link {
+  text-decoration: none;
+  color: inherit;
+}
+
+a.cartao.link:hover {
+  border-color: var(--destaque);
+}
+
+/* ---------- Tabelas ---------- */
+.rolagem {
+  overflow: auto;
+  max-height: calc(100vh - 230px);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--superficie);
+}
+
+.rolagem.simples {
+  max-height: none;
+}
+
+/* Todas as tabelas ocupam a largura disponivel; se o conteudo for maior, .rolagem rola. */
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.85rem;
+  width: 100%;
+}
+
+.lista-tabela th,
+.lista-tabela td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--borda);
+  text-align: left;
+}
+
+.lista-tabela thead th {
+  position: sticky;
+  top: 0;
+  background: var(--superficie);
+  color: var(--texto-suave);
+  font-weight: 600;
+  z-index: 2;
+}
+
+.lista-tabela th.num,
+.lista-tabela td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+tr.desistente td,
+tr.desistente th,
+table.matriz tr.desistente td,
+table.matriz tr.desistente th {
+  background: #000;
+  color: #fff;
+}
+
+/* Na matriz, as divisórias verticais da linha do desistente também ficam pretas. */
+table.matriz tr.desistente td,
+table.matriz tr.desistente th,
+table.matriz tr.desistente .ini {
+  border-left-color: #000;
+  border-right-color: #000;
+}
+
+tr.desistente a {
+  color: #cfd8ff;
+}
+
+tr.desistente .selo {
+  background: #222;
+  color: #fff;
+  border-color: #444;
+}
+
+/* Matriz da turma */
+table.matriz th,
+table.matriz td {
+  border-bottom: 1px solid var(--borda);
+  border-right: 1px solid var(--borda);
+  padding: 4px 6px;
+  text-align: center;
+  background: var(--superficie);
+}
+
+/* O cabeçalho inteiro (as 3 linhas) fica preso no topo como um bloco só. Antes cada linha colava
+   numa altura fixa (0, 76 e 122 px) e, quando o nome da disciplina quebrava em mais linhas, as
+   linhas do cabeçalho se sobrepunham ou deixavam alunos aparecendo no meio dele. */
+table.matriz thead {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+table.matriz thead th {
+  font-weight: 600;
+  height: 30px;
+}
+
+/* A linha da disciplina tem altura mínima (nome da disciplina em destaque). */
+table.matriz thead tr.linha-disc th {
+  height: 76px;
+}
+
+th.disc a {
+  display: grid;
+  text-decoration: none;
+  color: var(--texto);
+  min-width: 160px;
+}
+
+th.disc small,
+th.janela small {
+  display: block;
+  font-weight: 400;
+  color: var(--texto-suave);
+  font-size: 0.7rem;
+  max-width: 240px;
+  margin: 0 auto;
+  white-space: normal;
+}
+
+/* Código e nome da disciplina em destaque no cabeçalho. */
+th.disc a {
+  min-width: 200px;
+}
+
+th.disc a strong {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+th.disc a small {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.25;
+  max-width: 300px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+th.sub {
+  font-size: 0.7rem;
+  color: var(--texto-suave);
+}
+
+table.matriz .fixa {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  text-align: left;
+}
+
+table.matriz thead .fixa {
+  z-index: 6;
+}
+
+/* Espaço vazio acima de Aluno / Status / Último acesso (os títulos ficam na linha das subcolunas). */
+table.matriz thead td.vazio {
+  border-bottom: 0;
+}
+
+table.matriz thead td.vazio.fixa {
+  z-index: 6;
+}
+
+/* Cabeçalhos que ordenam a tabela: numa linha só, com a seta ao lado. */
+button.ordenar {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+button.ordenar .seta {
+  font-size: 0.75em;
+  opacity: 0.35;
+}
+
+button.ordenar.ativa .seta {
+  opacity: 1;
+}
+
+button.ordenar:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+/* A coluna cresce até caber o nome completo (com selos e WhatsApp) numa linha só. */
+table.matriz th.nome {
+  min-width: 260px;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+table.matriz td.nota {
+  min-width: 46px;
+  font-variant-numeric: tabular-nums;
+}
+
+table.matriz td.obs {
+  min-width: 110px;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+}
+
+table.matriz td.status-aluno {
+  min-width: 80px;
+  white-space: nowrap;
+}
+
+table.matriz td.acesso {
+  min-width: 88px;
+}
+
+/* Um tom por disciplina: cabeçalho colorido e faixa na borda esquerda do bloco inteiro. */
+.tom-0 {
+  --tom: hsl(210 70% 85%);
+  --tom-forte: hsl(210 50% 55%);
+}
+.tom-1 {
+  --tom: hsl(135 50% 82%);
+  --tom-forte: hsl(135 40% 42%);
+}
+.tom-2 {
+  --tom: hsl(35 90% 82%);
+  --tom-forte: hsl(35 80% 50%);
+}
+.tom-3 {
+  --tom: hsl(280 55% 87%);
+  --tom-forte: hsl(280 40% 58%);
+}
+.tom-4 {
+  --tom: hsl(350 75% 88%);
+  --tom-forte: hsl(350 60% 60%);
+}
+.tom-5 {
+  --tom: hsl(175 50% 80%);
+  --tom-forte: hsl(175 50% 38%);
+}
+.tom-6 {
+  --tom: hsl(55 85% 80%);
+  --tom-forte: hsl(55 70% 45%);
+}
+.tom-7 {
+  --tom: hsl(15 80% 84%);
+  --tom-forte: hsl(15 70% 52%);
+}
+.tom-8 {
+  --tom: hsl(245 60% 88%);
+  --tom-forte: hsl(245 45% 62%);
+}
+.tom-9 {
+  --tom: hsl(90 50% 80%);
+  --tom-forte: hsl(90 40% 42%);
+}
+
+table.matriz thead th[class*="tom-"] {
+  background: var(--tom);
+  color: #1c2430;
+}
+
+table.matriz thead th[class*="tom-"] a,
+table.matriz thead th[class*="tom-"] small {
+  color: inherit;
+}
+
+table.matriz .ini {
+  border-left: 3px solid var(--tom-forte);
+}
+
+td.fora-escala {
+  outline: 2px dashed #e69138;
+  outline-offset: -2px;
+}
+
+a.zap {
+  margin-left: 6px;
+  text-decoration: none;
+}
+
+/* ---------- Detalhe do aluno ---------- */
+.ficha dl {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 8px 12px;
+  margin: 0;
+}
+
+.ficha dt {
+  color: var(--texto-suave);
+}
+
+.ficha dd {
+  margin: 0;
+}
+
+.anotar {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-bottom: 10px;
+}
+
+ul.anotacoes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+ul.anotacoes li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 10px 12px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+}
+
+ul.anotacoes li span {
+  flex: 1;
+  white-space: pre-wrap;
+}
+
+ul.anotacoes li small {
+  color: var(--texto-suave);
+}
+
+ul.anotacoes li.vazio {
+  color: var(--texto-suave);
+}
+
+.paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+@media (max-width: 700px) {
+  .ficha dl {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Esconder Observações sem redesenhar as linhas */
+table.matriz.sem-obs td.obs {
+  display: none;
+}
+
+/* Linhas ocultas pela busca/filtro (atributo hidden) */
+table.matriz tbody tr[hidden] {
+  display: none;
+}
+
+form.escala-manual {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+form.escala-manual input {
+  width: 90px;
+}
+
+/* Nota do acadêmico vinda de uma disciplina equivalente */
+td.equivalente {
+  font-style: italic;
+}
+
+td.equivalente sup {
+  margin-left: 2px;
+  font-style: normal;
+  color: var(--texto-suave);
+}
+
+/* ---------- Cadastros (alunos e disciplinas) ---------- */
+.painel-cadastro {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.painel-cadastro .cabecalho {
+  margin-bottom: 0;
+}
+
+.painel-cadastro h2 {
+  margin: 0;
+  flex: 1;
+}
+
+.painel-cadastro .campos {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  align-items: end;
+}
+
+.painel-cadastro .campos > p,
+.painel-cadastro .campos > .previa,
+.painel-cadastro .campos > label:has(textarea),
+.painel-cadastro .campos > input[type="file"],
+.painel-cadastro .campos > .resumo {
+  grid-column: 1 / -1;
+}
+
+.painel-cadastro .campos input,
+.painel-cadastro .campos select,
+.painel-cadastro .campos textarea {
+  width: 100%;
+  min-width: 0;
+}
+
+.painel-cadastro .previa {
+  max-height: 280px;
+}
+
+tr.linha-erro td {
+  background: #fde7e4;
+  color: #7a1b10;
+}
+
+/* ---------- Coleta ---------- */
+.duas-colunas {
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* min-width: 0 impede que o conteúdo de um item estoure a coluna e cubra o vizinho. */
+.duas-colunas > * {
+  min-width: 0;
+}
+
+.nova-coleta {
+  display: grid;
+  gap: 12px;
+}
+
+.nova-coleta label,
+.nova-coleta fieldset {
+  min-width: 0;
+}
+
+.nova-coleta select,
+.nova-coleta textarea,
+.nova-coleta input:not([type="checkbox"], [type="radio"]) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Textos longos das opções quebram de linha em vez de empurrar o formulário para fora. */
+.nova-coleta .opcao {
+  white-space: normal;
+  align-items: flex-start;
+}
+
+.nova-coleta .opcao input {
+  margin-top: 3px;
+  flex: none;
+}
+
+.nova-coleta h2,
+.duas-colunas h2 {
+  margin: 0 0 4px;
+}
+
+.aviso-robo {
+  background: #fff4d6;
+  color: #3d2e00;
+  border: 1px solid #e6c36a;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+}
+
+.selo.ok {
+  background: #b7e1cd;
+  color: #000;
+}
+
+.selo.st-pendente {
+  background: #e0e0e0;
+  color: #000;
+}
+
+.selo.st-executando {
+  background: #9fc5e8;
+  color: #000;
+}
+
+.selo.st-concluido {
+  background: #b7e1cd;
+  color: #000;
+}
+
+.selo.st-erro {
+  background: #ea4335;
+  color: #fff;
+}
+
+.selo.st-cancelado {
+  background: #f9cb9c;
+  color: #000;
+}
+
+ul.coletas {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+ul.coletas li {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+}
+
+ul.coletas li.ativa {
+  border-color: var(--destaque);
+}
+
+ul.coletas li.vazio {
+  padding: 12px;
+  color: var(--texto-suave);
+}
+
+button.linha-coleta {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  cursor: pointer;
+  color: var(--texto);
+}
+
+button.linha-coleta small {
+  margin-left: auto;
+  color: var(--texto-suave);
+}
+
+.barra-prog {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  margin: 6px 0;
+}
+
+.barra-prog progress {
+  width: 100%;
+  height: 10px;
+}
+
+.barra-prog small {
+  color: var(--texto-suave);
+  margin: 0;
+}
+
+.detalhe-coleta {
+  margin-top: 24px;
+}
+
+.ficha-coleta {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 6px 12px;
+  margin: 12px 0;
+}
+
+.ficha-coleta dt {
+  color: var(--texto-suave);
+}
+
+.ficha-coleta dd {
+  margin: 0;
+}
+
+.log {
+  background: #11151a;
+  color: #d8dee9;
+  border-radius: 8px;
+  padding: 10px 12px;
+  max-height: 420px;
+  overflow: auto;
+  font:
+    0.8rem / 1.5 ui-monospace,
+    "Cascadia Mono",
+    Consolas,
+    monospace;
+}
+
+.linha-log time {
+  color: #7b8798;
+  margin-right: 6px;
+}
+
+.linha-log.nv-aviso {
+  color: #f3c969;
+}
+
+.linha-log.nv-erro {
+  color: #ff8a80;
+}
+
+.log .vazio {
+  color: #7b8798;
+}
+
+@media (max-width: 900px) {
+  .duas-colunas {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Central de coleta (recursos da central antiga) ---------- */
+.log {
+  background: #11151a;
+  color: #d8dee9;
+}
+
+.linha-log.nv-ok {
+  color: #34d399;
+}
+
+.linha-log.nv-info {
+  color: #7fb2ff;
+}
+
+.linha-log.nv-aviso {
+  color: #fbbf24;
+}
+
+.linha-log.nv-falha {
+  color: #f97316;
+}
+
+.linha-log.nv-erro {
+  color: #f87171;
+}
+
+.segmentos {
+  display: inline-flex;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.segmentos button,
+.segmentos-aba button {
+  border-radius: 0;
+  background: transparent;
+  color: var(--texto);
+  padding: 7px 12px;
+  border: 0;
+  border-right: 1px solid var(--borda);
+}
+
+.segmentos button:last-child {
+  border-right: 0;
+}
+
+.segmentos button.ativo,
+.segmentos-abas button.ativo {
+  background: var(--destaque);
+  color: #fff;
+}
+
+.segmento-abas,
+.segmentos[role="tablist"] {
+  margin-bottom: 14px;
+}
+
+fieldset.multi {
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 10px;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+fieldset.multi legend {
+  padding: 0 6px;
+  font-size: 0.9rem;
+}
+
+.multi-acoes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.multi-acoes button {
+  padding: 5px 9px;
+  font-size: 0.8rem;
+}
+
+.multi-lista {
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--fundo);
+  display: grid;
+  align-content: start;
+}
+
+.multi-lista label {
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  font-size: 0.85rem;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.multi-lista label.marcado {
+  background: rgb(52 211 153 / 0.18);
+}
+
+.multi-lista .vazio {
+  padding: 8px;
+  color: var(--texto-suave);
+}
+
+.fundo-modal {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.55);
+  display: grid;
+  place-items: center;
+  z-index: 100;
+  padding: 16px;
+}
+
+.modal {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 22px;
+  max-width: 460px;
+  width: 100%;
+  display: grid;
+  gap: 4px;
+}
+
+.modal h2 {
+  margin-top: 0;
+}
+
+.acoes-modal {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.sucesso {
+  color: #1a7f4b;
+  margin: 0;
+}
+
+button.link {
+  all: unset;
+  cursor: pointer;
+  color: var(--destaque);
+  text-decoration: underline;
+}
+
+.form-nomes {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+  margin-bottom: 18px;
+}
+
+.visualizador .barra {
+  margin-top: 12px;
+}
+
+fieldset.segmentos {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Docentes e tutores ---------- */
+.inativo {
+  color: var(--texto-suave);
+}
+
+.equipe-tabela td {
+  vertical-align: top;
+}
+
+.equipe-tabela .painel-cadastro {
+  margin: 4px 0;
+}
+
+/* ---------- Cronograma (grade semanal, como a aba "Cronograma turma" da planilha) ---------- */
+.crono-ferramentas {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.crono-paleta {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.crono-paleta button {
+  min-width: 44px;
+  padding: 6px 8px;
+  font-weight: 700;
+  border: 2px solid transparent;
+  border-radius: 6px;
+}
+
+.crono-paleta button.ativo {
+  border-color: var(--texto);
+  box-shadow: 0 0 0 2px var(--superficie) inset;
+}
+
+.crono-paleta button.borracha {
+  background: var(--superficie);
+  color: var(--texto);
+  border-color: var(--borda);
+  font-weight: 400;
+}
+
+.crono-paleta button.borracha.ativo {
+  border-color: var(--texto);
+}
+
+.crono-acoes {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.crono-rolagem {
+  max-height: calc(100vh - 260px);
+  user-select: none;
+}
+
+table.crono {
+  width: max-content;
+  font-size: 0.75rem;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+table.crono th,
+table.crono td {
+  border-right: 1px solid #c9ced6;
+  border-bottom: 1px solid #c9ced6;
+  background: #ffffff;
+  color: #000000;
+}
+
+table.crono thead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+table.crono .fixa {
+  position: sticky;
+  z-index: 2;
+}
+
+table.crono thead .fixa {
+  z-index: 4;
+}
+
+/* Coluna estreita à esquerda com o atalho para o Moodle da disciplina nesta turma. */
+table.crono .crono-moodle {
+  left: 0;
+  width: 30px;
+  min-width: 30px;
+  max-width: 30px;
+  padding: 0;
+  text-align: center;
+}
+
+table.crono thead .crono-moodle {
+  background: #b7b7b7;
+}
+
+table.crono .crono-moodle a {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  border-radius: 5px;
+  color: #024e9d;
+}
+
+table.crono .crono-moodle a:hover {
+  background: #e3ecf7;
+}
+
+table.crono .crono-disc {
+  left: 30px;
+  width: 330px;
+  min-width: 330px;
+  max-width: 330px;
+  text-align: left;
+  padding: 4px 8px;
+  font-weight: 400;
+}
+
+table.crono thead .crono-disc,
+table.crono thead .crono-ch {
+  background: #b7b7b7;
+  font-weight: 700;
+}
+
+table.crono .crono-ch {
+  left: 360px;
+  width: 44px;
+  min-width: 44px;
+  text-align: center;
+}
+
+table.crono .crono-canto {
+  left: 0;
+  background: #f3f3f3;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+table.crono .crono-ano {
+  background: #024e9d;
+  color: #ffffff;
+  font-size: 1.4rem;
+  font-weight: 700;
+  padding: 6px;
+  text-align: left;
+}
+
+table.crono .crono-ano:not(:first-child) {
+  border-left: 2px solid #ffffff;
+}
+
+/* Datas maiores sem alargar a coluna (34 px): o texto vertical cresce para cima, e as duas linhas
+   (início e fim) ficam mais juntas para caber na mesma largura. */
+table.crono .crono-semana {
+  height: 108px;
+  width: 34px;
+  min-width: 34px;
+  max-width: 34px;
+  padding: 1px 0;
+  cursor: pointer;
+  font-weight: 700;
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+table.crono .crono-semana span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  font-size: 0.9rem;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+/* Contorno horizontal marcando o fim do cabeçalho (datas e "Disciplina | C/h"). */
+table.crono thead .crono-semana,
+table.crono thead tr:last-child th {
+  border-bottom: 3px solid #024e9d;
+}
+
+table.crono .crono-semana:hover {
+  outline: 2px solid var(--destaque);
+  outline-offset: -2px;
+}
+
+table.crono .crono-celula {
+  width: 34px;
+  min-width: 34px;
+  height: 26px;
+  text-align: center;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+table.crono .crono-celula:hover {
+  outline: 2px solid var(--destaque);
+  outline-offset: -2px;
+}
+
+table.crono tbody th {
+  font-weight: 400;
+}
+
+.crono-disc .crono-titulo {
+  display: inline-block;
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.crono-linha-acoes {
+  float: right;
+  visibility: hidden;
+}
+
+.crono-linha-acoes button {
+  padding: 0 3px;
+}
+
+tr:hover .crono-linha-acoes {
+  visibility: visible;
+}
+
+.crono-rodape {
+  margin-top: 10px;
+}
+
+.crono-legenda {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 6px 16px;
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+
+.crono-legenda > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.crono-legenda-cod {
+  display: inline-block;
+  min-width: 42px;
+  padding: 3px 6px;
+  border: 1px solid #c9ced6;
+  border-radius: 4px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.crono-nota {
+  grid-column: 1 / -1;
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  background: #ea9999;
+  color: #000000;
+  border-radius: 6px;
+  width: fit-content;
+}
+
+/* ---------- Nome da turma (tela Turmas) ---------- */
+.renomear-turma {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.renomear-turma input {
+  min-width: 260px;
+}
+
+/* ---------- Menu: área de processamento (coleta e ferramentas) ---------- */
+.menu nav.menu-processamento {
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px 3px 10px;
+  border: 1px dashed var(--borda);
+  border-radius: 10px;
+  background: var(--fundo);
+}
+
+.menu-grupo {
+  margin-right: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.menu nav.menu-processamento a {
+  padding: 5px 10px;
+}
+
+.menu nav.menu-processamento a.active {
+  background: #475569;
+}
+
+/* ---------- Comunicados ---------- */
+.com-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.com-filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--borda);
+  background: var(--superficie);
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.com-filtro.ativo {
+  color: var(--texto);
+  border-color: var(--com-cor);
+  box-shadow: inset 0 0 0 1px var(--com-cor);
+  background: color-mix(in srgb, var(--com-cor) 10%, var(--superficie));
+}
+
+.com-filtro small {
+  font-weight: 700;
+}
+
+.com-tipo-inicio {
+  --com-cor: #7c3aed;
+}
+
+.com-tipo-AS {
+  --com-cor: #15803d;
+}
+
+.com-tipo-AA {
+  --com-cor: #ca8a04;
+}
+
+.com-tipo-NP {
+  --com-cor: #0891b2;
+}
+
+.com-tipo-NF {
+  --com-cor: #c026d3;
+}
+
+.com-vazio {
+  margin-top: 8px;
+}
+
+.com-dia {
+  margin-top: 18px;
+}
+
+.com-dia h2 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  text-transform: capitalize;
+}
+
+.com-dia h2 .resumo {
+  text-transform: none;
+  font-weight: 400;
+}
+
+.com-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 12px;
+}
+
+.com-cartao {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-left: 4px solid var(--com-cor);
+}
+
+.com-cartao header {
+  display: grid;
+  gap: 4px;
+}
+
+.com-cartao h3 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.com-cartao header .resumo {
+  margin: 0;
+}
+
+.com-selo {
+  justify-self: start;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--com-cor);
+  background: color-mix(in srgb, var(--com-cor) 12%, var(--superficie));
+}
+
+.com-codigo {
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.com-cartao textarea {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  background: var(--fundo);
+  resize: vertical;
+}
+
+.com-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.botao-link {
+  display: inline-block;
+  padding: 9px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+a.botao-link.secundario {
+  border: 1px solid var(--borda);
+  color: var(--texto);
+  background: transparent;
+}
+
+.com-marcar {
+  margin-left: auto;
+}
+
+.com-enviado {
+  opacity: 0.6;
+}
+
+.com-enviado .com-selo::after {
+  content: " · enviado";
+}
+
+/* Linha dos links do Moodle (tela Turmas): acima da sigla, sempre alinhados no topo. */
+table.matriz thead tr.linha-moodle th {
+  height: 26px;
+  padding: 3px 6px;
+  border-bottom: 0;
+}
+
+table.matriz thead th.moodle .sem-link {
+  font-size: 0.68rem;
+  font-weight: 400;
+  color: #5b6676;
+  opacity: 0.8;
+}
+
+table.matriz thead th.moodle a.link-moodle {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.75);
+  color: #1c2430;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+table.matriz thead th.moodle a.link-moodle:hover {
+  background: #ffffff;
+  text-decoration: underline;
+}
+
+/* Links do Moodle por turma (tela Disciplinas). */
+td.moodle-links {
+  white-space: nowrap;
+}
+
+td.moodle-links a {
+  display: inline-block;
+  margin: 1px 4px 1px 0;
+  padding: 1px 7px;
+  border: 1px solid var(--borda);
+  border-radius: 99px;
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+
+td.moodle-links a:hover {
+  background: var(--fundo);
+}
+
+td.moodle-links a.rec {
+  border-color: #f6b26b;
+  color: #9a4d00;
+}
+
+/* ---------- Turmas (cadastro) ---------- */
+.turma-dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.turma-dados .painel-cadastro {
+  margin-bottom: 0;
+}
+
+.turma-dados p {
+  margin: 0;
+}
+
+.turma-copiar {
+  padding: 4px 8px;
+  border: 1px dashed var(--borda);
+  border-radius: 8px;
+}
+
+.falta {
+  color: #b45309;
+  font-size: 0.85rem;
+}
+
+.acoes-linha {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.acoes-linha button + button {
+  margin-left: 10px;
+}
+
+button.link.perigo {
+  color: var(--erro);
+}
+
+.turma-alunos .painel-cadastro .cabecalho {
+  flex-wrap: wrap;
+}
+
+.turma-busca {
+  display: grid;
+  gap: 10px;
+}
+
+.turma-busca > input[type="search"] {
+  max-width: 520px;
+}
+
+.turma-resultados {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  display: grid;
+  gap: 2px;
+}
+
+.turma-resultados.colunas {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.turma-resultados li label {
+  padding: 4px 6px;
+  border-radius: 6px;
+  align-items: flex-start;
+  white-space: normal;
+}
+
+.turma-resultados li label:hover {
+  background: var(--fundo);
+}
+
+.turma-resultados small {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 0.78rem;
+}
+
+.turma-subtitulo {
+  margin: 0;
+  font-size: 1rem;
+  flex: 1;
+}
+
+/* Texto só para leitores de tela. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Menu: segunda linha do Gerenciamento ---------- */
+.menu nav.submenu {
+  flex: 1 1 100%;
+  order: 10;
+  gap: 4px;
+  margin: 2px -16px -10px;
+  padding: 6px 16px 6px 150px;
+  background: var(--fundo);
+  border-top: 1px solid var(--borda);
+}
+
+.menu nav.submenu a {
+  padding: 4px 12px;
+  font-size: 0.92rem;
+}
+
+.menu nav.submenu a.active {
+  background: color-mix(in srgb, var(--destaque) 14%, var(--superficie));
+  color: var(--destaque);
+  font-weight: 600;
+}
+
+/* ---------- Recuperação final (RFN) ---------- */
+.rfn-selo {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #990000;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+button.botao-rfn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+button.botao-rfn.ativo {
+  border-color: #990000;
+  box-shadow: inset 0 0 0 1px #990000;
+}
+
+/* coluna especial na grade, numa data exata (entre as semanas) */
+table.crono thead th.crono-rfn-cab {
+  background: #990000;
+  color: #ffffff;
+  cursor: default;
+  border-left: 2px solid #5c0000;
+  border-right: 2px solid #5c0000;
+}
+
+table.crono thead th.crono-rfn-cab:hover {
+  outline: none;
+}
+
+table.crono td.crono-rfn {
+  cursor: default;
+  background: repeating-linear-gradient(135deg, #fbeaea 0 4px, #ffffff 4px 8px);
+  border-left: 2px solid #5c0000;
+  border-right: 2px solid #5c0000;
+  font-size: 0.68rem;
+}
+
+table.crono td.crono-rfn:hover {
+  outline: none;
+}
+
+table.crono td.crono-rfn-sim {
+  background: #990000;
+  color: #ffffff;
+}
+
+.rfn-painel h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rfn-painel p {
+  margin: 0;
+}
+
+.rfn-descricao input {
+  min-width: 240px;
+}
+
+.rfn-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.rfn-lista > li {
+  padding: 8px 10px;
+  border: 1px solid var(--borda);
+  border-left: 4px solid #990000;
+  border-radius: 8px;
+}
+
+.rfn-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rfn-turmas {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+
+.rfn-turmas > div {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 10px;
+}
+
+/* Comunicados da recuperação final */
+.com-tipo-RFN_NOTAS {
+  --com-cor: #990000;
+}
+
+.com-tipo-RFN_PRAZO {
+  --com-cor: #990000;
+}
+
+.com-faltam {
+  color: #990000;
+  font-weight: 700;
+}
+
+/* ---------- Relatórios ---------- */
+.rel > .cabecalho h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  flex: 1;
+}
+
+.rel p {
+  margin: 0 0 10px;
+}
+
+.rel-alerta {
+  background: #fde7e4;
+  border-color: #e8a49b;
+  color: #7a1b10;
+}
+
+.rel-cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 12px 0 8px;
+}
+
+.rel-cartao {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.rel-cartao.ativo {
+  border-color: var(--destaque);
+  box-shadow: inset 0 0 0 1px var(--destaque);
+}
+
+.rel-cartao.destaque .rel-valor {
+  color: #990000;
+}
+
+.rel-valor {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.rel-titulo {
+  font-weight: 700;
+}
+
+.rel-detalhe {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.rel-tabela td {
+  vertical-align: top;
+}
+
+.rel-email {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 0.78rem;
+}
+
+.rel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.rel-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  border: 1px solid #e8a49b;
+  background: #fff5f4;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: help;
+}
+
+.rel-chip small {
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+td.rel-recente {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.rel-cursos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 12px;
+}
+
+.rel-curso {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  border-left: 4px solid #990000;
+}
+
+.rel-curso h3 {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+}
+
+.rel-curso .barra {
+  margin: 0;
+}
+
+.rel-curso ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 0.88rem;
+}
+
+.rel-curso li .resumo {
+  display: block;
+}
+
+.rel-moodle-ok {
+  color: #15803d;
+  font-weight: 700;
+}
+
+/* Menu de relatórios */
+.rel-menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.rel-menu button {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.rel-menu button span {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.rel-menu button.ativo {
+  border-color: var(--destaque);
+  box-shadow: inset 0 0 0 1px var(--destaque);
+  background: color-mix(in srgb, var(--destaque) 6%, var(--superficie));
+}
+
+/* Notas não lançadas no acadêmico */
+.rel-busca {
+  flex: 1 1 320px;
+  max-width: 420px;
+}
+
+.div-tipo-nao_lancada {
+  --com-cor: #b45309;
+}
+
+.div-tipo-zerada {
+  --com-cor: #b91c1c;
+}
+
+.div-tipo-divergente {
+  --com-cor: #1d4ed8;
+}
+
+.div-chip {
+  border-color: var(--com-cor);
+  background: color-mix(in srgb, var(--com-cor) 8%, var(--superficie));
+}
+
+.div-selo {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--com-cor);
+  background: color-mix(in srgb, var(--com-cor) 12%, var(--superficie));
+}
+
+.div-curso {
+  border-left-color: #1d4ed8;
+}
+
+.div-curso header p {
+  margin: 0 0 6px;
+}
+
+.div-tabela th,
+.div-tabela td {
+  padding: 4px 8px;
+}
+
+/* ---------- Ficha do aluno: status da disciplina ---------- */
+.suave {
+  color: var(--texto-suave);
+}
+
+/* Cores seguindo a legenda do cronograma (avaliação azul, recuperação laranja). */
+.selo.fase-andamento {
+  background: #d9ead3;
+  color: #000;
+}
+
+.selo.fase-avaliacao {
+  background: #cfe2f3;
+  color: #000;
+}
+
+.selo.fase-aguardando_rec {
+  background: #fce5cd;
+  color: #000;
+}
+
+.selo.fase-recuperacao {
+  background: #ff9900;
+  color: #000;
+}
+
+.selo.fase-nao_comecou {
+  background: var(--superficie);
+  color: var(--texto-suave);
+}
+
+.selo.fase-encerrada {
+  background: #e0e0e0;
+  color: #000;
+}
+
+/* Disciplina que ainda não começou: a linha inteira com um fundo claro, só para separar. */
+.lista-tabela tr.nao-comecou td {
+  background: #eef3fb;
+}
+
+:root[data-theme="dark"] .lista-tabela tr.nao-comecou td {
+  background: #1f2a3a;
+}
+
+/* Notas por disciplina (cadastro do aluno): a tabela fica só com a largura do conteúdo, para as
+   notas ficarem perto do nome da disciplina; títulos das notas quebram em duas linhas. */
+table.notas-aluno {
+  width: auto;
+}
+
+.lista-tabela.notas-aluno th.col-nota,
+.lista-tabela.notas-aluno td.col-nota {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.lista-tabela.notas-aluno thead th.col-nota {
+  white-space: normal;
+  max-width: 110px;
+}
+
+.notas-aluno td.col-nota .selo + .selo {
+  margin-left: 4px;
+}
+
+/* Listas de cursos salvas (Nova coleta > Por curso) e o gerenciador. */
+.listas-cursos {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px dashed var(--borda);
+  border-radius: 8px;
+}
+
+.listas-cursos p {
+  margin: 0;
+}
+
+.linha-nome-lista {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.linha-nome-lista input {
+  flex: 1;
+  min-width: 160px;
+}
+
+.modal.modal-largo {
+  max-width: 720px;
+  max-height: 90vh;
+  overflow: auto;
+  gap: 10px;
+}
+
+.modal-largo .multi-lista {
+  max-height: 45vh;
+}
+
+.tabela-listas td.acoes-lista {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.tabela-listas td.acoes-lista button + button {
+  margin-left: 14px;
+}

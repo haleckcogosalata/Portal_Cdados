@@ -26,8 +26,9 @@ export const STATUS_CATALOG: readonly StatusDef[] = [
   {
     id: "recuperacao",
     label: "Inscrito em RECUPERAÇÃO",
-    pattern: /RECUPERAÇÃO/i,
-    background: "#9fc5e8",
+    // Só quando é a primeira linha (a que aparece na célula); sem a flag "m", "^" é o início do texto.
+    pattern: /^Inscrito em RECUPERAÇÃO/i,
+    background: "#ffff00",
     foreground: BLACK,
     priority: 2,
     produced: true,

@@ -7,6 +7,7 @@ import json
 import getpass
 from datetime import datetime
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
+from moodle_navegacao import TEMPO_PAGINA, CursosComFalha, abrir, preparar
 
 import sys
 sys.stdout.reconfigure(encoding='utf-8')
@@ -112,21 +113,21 @@ try:
         navegador = p.chromium.launch(headless=modo_headless)
         contexto = navegador.new_context(viewport={"width": 1920, "height": 1080})
         pagina = contexto.new_page()
-        pagina.set_default_timeout(10000)
+        preparar(pagina)
 
         log_info("Navegando para o Login...")
-        pagina.goto(URL_LOGIN, wait_until="domcontentloaded")
+        abrir(pagina, URL_LOGIN, "a tela de login")
 
         pagina.wait_for_selector("#username")
         pagina.fill("#username", USUARIO_MOODLE)
         pagina.fill("#password", SENHA_MOODLE)
         pagina.click("#loginbtn")
-        pagina.wait_for_selector(".userbutton")
+        pagina.wait_for_selector(".userbutton", timeout=TEMPO_PAGINA)
         log_ok("Login realizado com sucesso!")
 
         log_info(f"Acessando a lista de cursos: {URL_CATEGORIA}")
-        pagina.goto(URL_CATEGORIA, wait_until="domcontentloaded")
-        pagina.wait_for_selector(".course-list")
+        abrir(pagina, URL_CATEGORIA, "a lista de cursos")
+        pagina.wait_for_selector(".course-list", timeout=TEMPO_PAGINA)
         elementos_cursos = pagina.locator("li.listitem-course")
 
         lista_cursos = []
@@ -184,6 +185,7 @@ try:
         log_ok(f"Foram mapeados {len(lista_cursos)} cursos correspondentes ao seu filtro.")
 
         total_cursos_filtrados = len(lista_cursos)
+        falhas = CursosComFalha()
         for indice_curso, curso in enumerate(lista_cursos, start=1):
             id_curso = curso["id"]
             nome_curso = curso["nome"]
@@ -191,7 +193,13 @@ try:
             url_participantes = f"https://moodle.utfpr.edu.br/user/index.php?id={id_curso}"
             print(f"\n👥 Curso {indice_curso}/{total_cursos_filtrados} {barra_progresso(indice_curso, total_cursos_filtrados)}")
             log_info(f"Extraindo Participantes: {nome_curso} (ID: {id_curso})")
-            pagina.goto(url_participantes, wait_until="domcontentloaded")
+            try:
+                abrir(pagina, url_participantes, f"os participantes de {nome_curso}")
+            except PlaywrightTimeoutError:
+                if falhas.falhou(nome_curso):
+                    break
+                continue
+            falhas.ok()
 
             try:
                 # Botão mostrar todos (Ex: "Mostrar todos os 100")
@@ -289,6 +297,8 @@ try:
 
             except PlaywrightTimeoutError:
                 log_warn(f"Nenhuma tabela de participantes encontrada na disciplina: {nome_curso}")
+
+        falhas.resumo()
 
     if args.output:
         caminho_completo = os.path.abspath(args.output)
