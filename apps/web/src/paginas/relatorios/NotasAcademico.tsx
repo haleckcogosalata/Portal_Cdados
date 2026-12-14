@@ -24,6 +24,7 @@ import { Link } from "react-router-dom";
 import { carregarEquipe, carregarRecuperacoesFinais } from "../../lib/cadastros";
 import { listar, useCarga } from "../../lib/dados";
 import { fmtData, fmtNota, hojeIso } from "../../lib/formato";
+import { SeloNotaRecuperacao } from "./SeloRecuperacao";
 
 function semAcento(t: string): string {
   return t
@@ -87,10 +88,11 @@ async function carregarBase(): Promise<Base> {
         colunas: "id_curso,turma_id,disciplina_codigo,recuperacao",
         ordem: ["id_curso"],
       }),
+      // Inclui as linhas sem nota: é por elas que se sabe a turma de quem só tem nota na recuperação.
       listar<Base["notasMoodle"][number]>("cdados_moodle_notas", {
         colunas: "id_curso,aluno_id,nota_0_10,email",
         ordem: ["id_curso", "email"],
-        filtro: (q) => q.not("aluno_id", "is", null).not("nota_0_10", "is", null),
+        filtro: (q) => q.not("aluno_id", "is", null),
       }),
       listar<Base["alunos"][number]>("cdados_alunos", { colunas: "id,nome,email", ordem: ["id"] }),
     ]);
@@ -163,6 +165,7 @@ export function RelatorioNotasAcademico({ modo }: { modo: "rfn" | "etapa" }) {
   const [tolerancia, setTolerancia] = useState(0.5);
   const [incluirDesistentes, setIncluirDesistentes] = useState(false);
   const [soAprovados, setSoAprovados] = useState(false);
+  const [soRecFinal, setSoRecFinal] = useState(false);
   const [turma, setTurma] = useState("");
   const [busca, setBusca] = useState("");
   const [comparacao, setComparacao] = useState<Comparacao>("todas");
@@ -220,9 +223,11 @@ export function RelatorioNotasAcademico({ modo }: { modo: "rfn" | "etapa" }) {
   const todosDaTurma = useMemo(
     () =>
       relatorioDivergencias(linhas, { hoje, tolerancia, incluirDesistentes }).filter(
-        (d) => !soAprovados || (d.moodle ?? 0) >= 7,
+        (d) =>
+          (!soAprovados || (d.moodle ?? 0) >= 7) &&
+          (!soRecFinal || d.moodle_recuperacao_final !== null),
       ),
-    [linhas, hoje, tolerancia, incluirDesistentes, soAprovados],
+    [linhas, hoje, tolerancia, incluirDesistentes, soAprovados, soRecFinal],
   );
   const turmasComCasos = [...new Set(todosDaTurma.map((d) => d.turma_id))].sort((a, b) =>
     nomeTurma(a).localeCompare(nomeTurma(b)),
@@ -270,6 +275,9 @@ export function RelatorioNotasAcademico({ modo }: { modo: "rfn" | "etapa" }) {
       "Nome da disciplina",
       "Docentes",
       "Nota no Moodle",
+      "Origem da nota no Moodle",
+      "Nota no curso normal",
+      "Nota na recuperação final",
       "Nota no acadêmico",
       "Situação no acadêmico",
       "Diferença (Moodle - acadêmico)",
@@ -288,6 +296,9 @@ export function RelatorioNotasAcademico({ modo }: { modo: "rfn" | "etapa" }) {
         d.disciplina_nome,
         (docentes.get(`${d.turma_id}|${d.disciplina_codigo}`) ?? []).join(", "),
         fmtNota(d.moodle),
+        d.da_recuperacao_final ? "Recuperação final" : "Curso normal",
+        fmtNota(d.moodle_normal),
+        fmtNota(d.moodle_recuperacao_final),
         fmtAcad(d),
         d.acad_situacao,
         d.diferenca === null ? "" : fmtNota(d.diferenca),
@@ -349,7 +360,8 @@ export function RelatorioNotasAcademico({ modo }: { modo: "rfn" | "etapa" }) {
             Alunos com nota no Moodle cujo sistema acadêmico está sem lançamento, zerado ou com nota
             diferente, em todas as disciplinas que já passaram da etapa escolhida abaixo. Quando a
             disciplina não tem essa etapa no cronograma, vale a mais próxima (normalmente o fim da
-            recuperação regular), e isso aparece no cartão dela.
+            recuperação regular), e isso aparece no cartão dela. Se o aluno foi melhor na
+            recuperação final, vale a nota dela, marcada com “rec. final”.
           </p>
           <div className="barra">
             <div className="segmentos" role="tablist" aria-label="Etapa do cronograma">
@@ -376,7 +388,8 @@ export function RelatorioNotasAcademico({ modo }: { modo: "rfn" | "etapa" }) {
           final) está sem lançamento, zerado ou com nota diferente. Foco: as disciplinas que entram
           na recuperação final do prazo escolhido, ou seja, em que a recuperação regular já
           terminou. É nelas que uma nota não lançada pode levar alguém a ser inscrito na recuperação
-          final sem precisar. A nota do acadêmico considera também as disciplinas equivalentes.
+          final sem precisar. A nota do acadêmico considera também as disciplinas equivalentes. Se o
+          aluno foi melhor na recuperação final, vale a nota dela, marcada com “rec. final”.
         </p>
       )}
       {!porEtapa && rfn.dados && prazos.length === 0 && (
@@ -467,6 +480,17 @@ export function RelatorioNotasAcademico({ modo }: { modo: "rfn" | "etapa" }) {
                 onChange={(e) => setSoAprovados(e.target.checked)}
               />
               Só com 7 ou mais no Moodle
+            </label>
+            <label
+              className="opcao"
+              title="Alunos com nota no curso “<disciplina> - Recuperação” do Moodle, mesmo que a do curso normal seja maior"
+            >
+              <input
+                type="checkbox"
+                checked={soRecFinal}
+                onChange={(e) => setSoRecFinal(e.target.checked)}
+              />
+              Só com nota na recuperação final
             </label>
             <label className="opcao">
               <input
@@ -571,6 +595,8 @@ function Chip({
       {comTurma && <small>{nomeTurma(d.turma_id)}</small>}
       <small>
         Moodle {fmtNota(d.moodle)}
+        {d.moodle_recuperacao_final !== null && " "}
+        <SeloNotaRecuperacao d={d} />
         {d.foraDaEscala && " ⚠"} · Acad. {fmtAcad(d)}
       </small>
     </span>
@@ -640,9 +666,9 @@ function textoProfessor(ds: Divergencia[], turma: string, noPrazo: string | null
   const linhas = ds
     .map(
       (x) =>
-        `• ${x.aluno_nome} — Moodle: ${fmtNota(x.moodle)} · Acadêmico: ${
-          x.acad === null ? "não lançada" : fmtNota(x.acad)
-        }`,
+        `• ${x.aluno_nome} — Moodle: ${fmtNota(x.moodle)}${
+          x.da_recuperacao_final ? " (recuperação final)" : ""
+        } · Acadêmico: ${x.acad === null ? "não lançada" : fmtNota(x.acad)}`,
     )
     .join("\n");
   return (
@@ -740,6 +766,8 @@ function PorDisciplina({
                       {x.situacao && <span className="selo">{x.situacao}</span>}
                     </td>
                     <td className="num">
+                      <SeloNotaRecuperacao d={x} />
+                      {x.moodle_recuperacao_final !== null && " "}
                       {fmtNota(x.moodle)}
                       {x.foraDaEscala && (
                         <span title="Nota acima de 10: confira a escala do curso no Moodle">

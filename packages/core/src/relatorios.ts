@@ -430,8 +430,14 @@ export interface LinhaDivergencia {
   aluno_nome: string;
   disciplina_codigo: string;
   disciplina_nome: string;
-  /** Nota no curso regular do Moodle (0–10; null = sem nota). */
+  /** Nota que vale no Moodle: a maior entre o curso normal e a recuperação final (0–10). */
   moodle: number | null;
+  /** A nota de `moodle` veio do curso "<disciplina> - Recuperação" (recuperação final). */
+  da_recuperacao_final: boolean;
+  /** Nota no curso normal da turma (null = sem nota). */
+  moodle_normal: number | null;
+  /** Nota na recuperação final, mesmo quando não é a maior (null = não fez). */
+  moodle_recuperacao_final: number | null;
   acad: number | null;
   acad_situacao: string | null;
   /** Disciplina de onde veio a nota do acadêmico (difere quando é uma equivalente). */
@@ -500,7 +506,21 @@ export function relatorioDivergencias(
       reprovadoComNotaNoMoodle,
     });
   }
-  return saida.sort(
+  // A recuperação final não tem turma: quem cursou a disciplina em mais de uma apareceria repetido com
+  // a mesma nota. Fica só a turma mais recente.
+  const turmaDaRec = new Map<string, string>();
+  for (const d of saida) {
+    if (!d.da_recuperacao_final) continue;
+    const k = `${d.aluno_id}|${d.disciplina_codigo}`;
+    const atual = turmaDaRec.get(k);
+    if (!atual || d.turma_id > atual) turmaDaRec.set(k, d.turma_id);
+  }
+  const unicas = saida.filter(
+    (d) =>
+      !d.da_recuperacao_final ||
+      turmaDaRec.get(`${d.aluno_id}|${d.disciplina_codigo}`) === d.turma_id,
+  );
+  return unicas.sort(
     (a, b) =>
       a.aluno_nome.localeCompare(b.aluno_nome, "pt-BR") ||
       a.turma_id.localeCompare(b.turma_id) ||
@@ -640,6 +660,8 @@ export function linhasDivergenciaMarco(
  * Monta as linhas das disciplinas em `fimDaEtapa` ("turma|disciplina" -> data) a partir das tabelas
  * (sem a matriz por turma, que é pesada para todas as turmas de uma vez).
  * Nota do acadêmico: a melhor do aluno na disciplina ou em uma equivalente (como na matriz).
+ * Nota do Moodle: a da recuperação final substitui a do curso normal quando é maior. Para achar quem
+ * só tem nota na recuperação, `notasMoodle` precisa trazer também as linhas sem nota do curso normal.
  */
 function montarLinhas(
   e: BaseDivergencia,
@@ -650,12 +672,19 @@ function montarLinhas(
   const turmas = new Map(e.turmas.map((t) => [t.id, t]));
   const antiga = (t: string) => !turmas.get(t)?.cronograma_inicio;
 
-  // Nota do Moodle por aluno, turma e disciplina (só cursos regulares elegíveis).
+  // Nota do Moodle por aluno, turma e disciplina (cursos normais elegíveis) e na recuperação final.
   const cursos = new Map(e.cursosMoodle.map((c) => [c.id_curso, c]));
   const moodle = new Map<string, number | null>();
+  const recFinal = new Map<string, number>();
   for (const n of e.notasMoodle) {
     const c = cursos.get(n.id_curso);
-    if (!n.aluno_id || !c?.turma_id || !c.disciplina_codigo || c.recuperacao) continue;
+    if (!n.aluno_id || !c?.disciplina_codigo) continue;
+    if (c.recuperacao) {
+      const k = `${n.aluno_id}|${principal(c.disciplina_codigo)}`;
+      if (n.nota_0_10 !== null) recFinal.set(k, Math.max(recFinal.get(k) ?? 0, n.nota_0_10));
+      continue;
+    }
+    if (!c.turma_id) continue;
     const par = `${c.turma_id}|${c.disciplina_codigo}`;
     if (!fimDaEtapa.has(par) && !(e.incluirAntigas && antiga(c.turma_id))) continue;
     const k = `${n.aluno_id}|${par}`;
@@ -675,16 +704,21 @@ function montarLinhas(
   const nomes = new Map(e.alunos.map((a) => [a.id, a.nome]));
 
   const saida: LinhaDivergencia[] = [];
-  for (const [k, nota] of moodle) {
+  for (const [k, normal] of moodle) {
     const [alunoId = "", turma = "", codigo = ""] = k.split("|");
     const a = acad.get(`${alunoId}|${principal(codigo)}`);
+    const rec = recFinal.get(`${alunoId}|${principal(codigo)}`);
+    const daRec = rec !== undefined && (normal === null || rec > normal);
     saida.push({
       turma_id: turma,
       aluno_id: alunoId,
       aluno_nome: nomes.get(alunoId) ?? alunoId,
       disciplina_codigo: codigo,
       disciplina_nome: disc.get(codigo)?.nome ?? codigo,
-      moodle: nota,
+      moodle: daRec ? rec : normal,
+      da_recuperacao_final: daRec,
+      moodle_normal: normal,
+      moodle_recuperacao_final: rec ?? null,
       acad: a?.media_final ?? null,
       acad_situacao: a?.situacao ?? null,
       acad_codigo: a?.disciplina_codigo ?? null,

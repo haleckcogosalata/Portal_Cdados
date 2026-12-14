@@ -18,6 +18,7 @@ import { carregarRecuperacoesFinais } from "../lib/cadastros";
 import { listar, useCarga } from "../lib/dados";
 import { fmtData, fmtMomento, fmtNota, hojeIso } from "../lib/formato";
 import { RelatorioNotasAcademico } from "./relatorios/NotasAcademico";
+import { SeloRecuperacao } from "./relatorios/SeloRecuperacao";
 
 type Aba = "atual" | "antiga" | "moodle" | "semNota" | "desistentes" | "semCurso";
 type Visao = "aluno" | "curso";
@@ -603,7 +604,12 @@ function PorAluno({
                           >
                             Moodle {fmtNota(x.moodle?.nota ?? null)}
                           </span>
-                          {x.moodleRecuperacao != null && ` · Rec. ${fmtNota(x.moodleRecuperacao)}`}
+                          {x.moodleRecuperacao != null && (
+                            <>
+                              {" · "}
+                              {fmtNota(x.moodleRecuperacao)} <SeloRecuperacao />
+                            </>
+                          )}
                         </small>
                       </span>
                     ))}
@@ -693,6 +699,12 @@ function PorCurso({
                       ? x.reprovacoes.map((r) => fmtNota(r.media)).join("/")
                       : "—"}{" "}
                     · Moodle {fmtNota(x.moodle?.nota ?? null)}
+                    {x.moodleRecuperacao != null && (
+                      <>
+                        {" · "}
+                        {fmtNota(x.moodleRecuperacao)} <SeloRecuperacao />
+                      </>
+                    )}
                     {x.situacao ? ` · ${x.situacao}` : ""}
                   </span>
                 </li>

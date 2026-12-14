@@ -2139,6 +2139,27 @@ td.rel-recente {
 }
 
 /* Notas não lançadas no acadêmico */
+/* Nota vinda da recuperação final (laranja, como a recuperação no cronograma) */
+.rel-selo-rec {
+  padding: 0 6px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: #fce5cd;
+  border-color: #ff9900;
+  color: #000;
+  white-space: nowrap;
+}
+
+.rel-selo-rec.menor {
+  background: transparent;
+  border-style: dashed;
+  color: inherit;
+}
+
+.div-tabela td.num {
+  white-space: nowrap;
+}
+
 .rel-busca {
   flex: 1 1 320px;
   max-width: 420px;

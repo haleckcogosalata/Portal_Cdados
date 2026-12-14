@@ -197,6 +197,9 @@ describe("relatório de notas não lançadas no acadêmico", () => {
     disciplina_codigo: "ARQC2",
     disciplina_nome: "Arquitetura",
     moodle: 8,
+    da_recuperacao_final: false,
+    moodle_normal: 8,
+    moodle_recuperacao_final: null,
     acad: null,
     acad_situacao: null,
     acad_codigo: null,
@@ -396,6 +399,63 @@ describe("linhas do relatório de notas por etapa (AV, NP ou NF)", () => {
 
   it("turmas antigas só se pedido", () => {
     expect(casos("NF", "2026-12-13", true)).toHaveLength(4);
+  });
+
+  it("usa a nota da recuperação final quando é maior e diz de onde veio", () => {
+    const rec = (nota: number, normal: number | null, acad: number | null) =>
+      relatorioDivergencias(
+        linhasDivergenciaMarco({
+          ...entrada,
+          marco: "AV",
+          // BDRC2 também na turma 2 (antiga): a mesma recuperação não pode aparecer duas vezes.
+          incluirAntigas: true,
+          cursosMoodle: [
+            ...entrada.cursosMoodle,
+            { id_curso: 99, turma_id: null, disciplina_codigo: "BDRC2", recuperacao: true },
+          ],
+          notasMoodle: [
+            { id_curso: 3, aluno_id: "a", nota_0_10: normal },
+            { id_curso: 50, aluno_id: "a", nota_0_10: null },
+            { id_curso: 99, aluno_id: "a", nota_0_10: nota },
+          ],
+          academico:
+            acad === null
+              ? []
+              : [
+                  {
+                    aluno_id: "a",
+                    disciplina_codigo: "BDRC2",
+                    turma_academica: "X",
+                    media_final: acad,
+                    situacao: acad >= 7 ? "Aprovado por Nota" : "Reprovado por Nota",
+                  },
+                ],
+        }),
+        { hoje: "2026-12-13" },
+      ).map((d) => [d.turma_id, d.moodle, d.da_recuperacao_final, d.moodle_normal, d.tipo]);
+    expect(rec(10, 5, 10)).toEqual([]); // lançada a nota da recuperação: não é divergência
+    expect(rec(10, null, 0)).toEqual([["T6", 10, true, null, "zerada"]]); // só fez a recuperação
+    expect(rec(9, 5, null)).toEqual([["T6", 9, true, 5, "nao_lancada"]]);
+  });
+
+  it("recuperação final com nota menor que a do curso normal não é usada", () => {
+    const [d] = linhasDivergenciaMarco({
+      ...entrada,
+      marco: "AV",
+      cursosMoodle: [
+        { id_curso: 1, turma_id: "T6", disciplina_codigo: "RNDC2", recuperacao: false },
+        { id_curso: 99, turma_id: null, disciplina_codigo: "RNDC2", recuperacao: true },
+      ],
+      notasMoodle: [
+        { id_curso: 1, aluno_id: "a", nota_0_10: 6 },
+        { id_curso: 99, aluno_id: "a", nota_0_10: 5 },
+      ],
+    });
+    expect([d?.moodle, d?.da_recuperacao_final, d?.moodle_recuperacao_final]).toEqual([
+      6,
+      false,
+      5,
+    ]);
   });
 
   it("informa a etapa usada no lugar da que falta e o prazo de lançamento aberto", () => {
